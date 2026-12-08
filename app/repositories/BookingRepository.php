@@ -54,4 +54,79 @@ class BookingRepository {
         $stmt = $this->pdo->prepare("UPDATE bookings SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL");
         $stmt->execute([$status, $id]);
     }
+
+    public function find(int $id) {
+        $stmt = $this->pdo->prepare("SELECT b.*, bl.id AS line_id, bl.trip_id, bl.seats, bl.unit_price,
+            t.departure_city, t.arrival_city, t.departure_datetime, t.total_seats
+            FROM bookings b
+            JOIN booking_lines bl ON bl.booking_id=b.id
+            JOIN trips t ON t.id=bl.trip_id
+            WHERE b.id=? AND b.deleted_at IS NULL");
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+    
+    // Départs proposés : même ligne que la réservation, à venir, avec places libres
+    // (la réservation en cours est exclue du calcul des places prises)
+    public function alternativeTrips(int $bookingId): array {
+        $stmt = $this->pdo->prepare("SELECT t2.*,
+            (t2.total_seats - COALESCE((SELECT SUM(bl.seats) FROM booking_lines bl
+                JOIN bookings b ON b.id=bl.booking_id
+                WHERE bl.trip_id=t2.id AND b.id<>? AND b.status IN ('pending','confirmed')
+                  AND b.deleted_at IS NULL), 0)) AS available_seats
+            FROM bookings bk
+            JOIN booking_lines l ON l.booking_id=bk.id
+            JOIN trips t1 ON t1.id=l.trip_id
+            JOIN trips t2 ON t2.departure_city=t1.departure_city AND t2.arrival_city=t1.arrival_city
+            WHERE bk.id=? AND t2.status='scheduled'
+              AND (t2.id=t1.id OR t2.departure_datetime >= datetime('now','localtime'))
+            ORDER BY t2.departure_datetime");
+        $stmt->execute([$bookingId, $bookingId]);
+        return $stmt->fetchAll();
+    }
+    
+    public function update(int $id, int $tripId, int $seats, bool $resetToPending): void {
+        $this->pdo->beginTransaction();
+        try {
+            $b = $this->find($id);
+            if (!$b) throw new RuntimeException("Réservation introuvable.");
+            if ($b['status'] === 'cancelled') throw new RuntimeException("Une réservation annulée ne peut plus être modifiée.");
+    
+            // On ne fait pas confiance au formulaire : on revérifie le départ choisi
+            $t = $this->pdo->prepare("SELECT price, total_seats, departure_city, arrival_city
+                FROM trips WHERE id=? AND status='scheduled'");
+            $t->execute([$tripId]);
+            $trip = $t->fetch();
+            if (!$trip || $trip['departure_city'] !== $b['departure_city'] || $trip['arrival_city'] !== $b['arrival_city']) {
+                throw new RuntimeException("Ce départ n'est pas disponible pour ce trajet.");
+            }
+    
+            $check = $this->pdo->prepare("SELECT COALESCE(SUM(bl.seats),0) FROM booking_lines bl
+                JOIN bookings x ON x.id=bl.booking_id
+                WHERE bl.trip_id=? AND x.id<>? AND x.status IN ('pending','confirmed') AND x.deleted_at IS NULL");
+            $check->execute([$tripId, $id]);
+            $available = (int)$trip['total_seats'] - (int)$check->fetchColumn();
+            if ($seats < 1 || $seats > $available) {
+                throw new RuntimeException("Nombre de places indisponible. Places restantes : " . max(0, $available));
+            }
+    
+            $price = (int)$trip['price'];
+            $this->pdo->prepare("UPDATE booking_lines SET trip_id=?, seats=?, unit_price=? WHERE id=?")
+                ->execute([$tripId, $seats, $price, (int)$b['line_id']]);
+            $status = $resetToPending ? 'pending' : $b['status'];
+            $this->pdo->prepare("UPDATE bookings SET travel_date=date((SELECT departure_datetime FROM trips WHERE id=?)),
+                total=?, status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
+                ->execute([$tripId, $price * $seats, $status, $id]);
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+    
+    public function softDelete(int $id): void {
+        $stmt = $this->pdo->prepare("UPDATE bookings SET deleted_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP
+            WHERE id=? AND deleted_at IS NULL");
+        $stmt->execute([$id]);
+    }
 }
