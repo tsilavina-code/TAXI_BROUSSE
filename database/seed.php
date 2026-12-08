@@ -1,6 +1,6 @@
 <?php
-// Usage : php database/seed.php          (charge la démo si la base est vide)
-//         php database/seed.php fresh    (vide les données puis recharge la démo)
+// Usage : php database/seed.php          
+//         php database/seed.php fresh   
 require_once __DIR__ . '/../app/config.php';
 
 $pdo = new PDO('sqlite:' . DB_PATH);
@@ -9,7 +9,7 @@ $pdo->exec('PRAGMA foreign_keys = ON');
 
 if (($argv[1] ?? '') === 'fresh') {
     // Ordre : d'abord les tables enfants, ensuite les tables parentes
-    foreach (['booking_lines', 'bookings', 'trips', 'trip_categories', 'passengers', 'users'] as $table) {
+    foreach (['booking_lines', 'bookings', 'trips', 'trip_categories', 'users'] as $table) {
         $pdo->exec("DELETE FROM $table");
     }
     $pdo->exec("DELETE FROM sqlite_sequence");   // remet les id à 1

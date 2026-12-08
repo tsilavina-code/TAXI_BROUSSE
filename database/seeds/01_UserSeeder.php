@@ -1,8 +1,51 @@
 <?php
-// Mots de passe de DÉMONSTRATION uniquement
+
 return function (PDO $pdo) {
-    $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
-    $stmt->execute(['Administrateur', 'admin@gmail.com',  password_hash('Admin123!',  PASSWORD_DEFAULT), 'admin']);
-    $stmt->execute(['Gérant Rakoto',  'gerant@gmail.com', password_hash('Gerant123!', PASSWORD_DEFAULT), 'manager']);
-    $stmt->execute(['Agent Soa',      'agent@gmail.com',  password_hash('Agent123!',  PASSWORD_DEFAULT), 'agent']);
+
+    $users = [
+        [
+            'name' => 'Administrateur',
+            'phone' => '0340000001',
+            'email' => 'admin@malakilaki.mg',
+            'password' => 'Admin123!',
+            'role' => 'admin'
+        ],
+        [
+            'name' => 'Responsable agence',
+            'phone' => '0340000002',
+            'email' => 'gerant@malakilaki.mg',
+            'password' => 'Gerant123!',
+            'role' => 'gerant'
+        ],
+        [
+            'name' => 'Agent agence',
+            'phone' => '0340000003',
+            'email' => 'agent@malakilaki.mg',
+            'password' => 'Agent123!',
+            'role' => 'agent'
+        ],
+        [
+            'name' => 'Client test',
+            'phone' => '0340000004',
+            'email' => 'client@malakilaki.mg',
+            'password' => 'Client123!',
+            'role' => 'client'
+        ],
+    ];
+
+    $stmt = $pdo->prepare("
+        INSERT OR IGNORE INTO users
+        (name, phone, email, password, role)
+        VALUES (?, ?, ?, ?, ?)
+    ");
+
+    foreach ($users as $user) {
+        $stmt->execute([
+            $user['name'],
+            $user['phone'],
+            $user['email'],
+            password_hash($user['password'], PASSWORD_DEFAULT),
+            $user['role']
+        ]);
+    }
 };
