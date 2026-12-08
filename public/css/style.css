@@ -1,49 +1,56 @@
+/* =========================================================
+   MALAKILAKI — DESIGN SYSTEM
+   Thème clair avec accents turquoise et rouge brique
+   Palette originale strictement conservée
+========================================================= */
+
+
+/* =========================================================
+   1. VARIABLES
+========================================================= */
+
 :root {
-    /* Palette originale — aucun changement */
+    /* Couleurs originales */
     --c-dark: #0E2931;
     --c-primary: #12484C;
     --c-turquoise: #287574;
     --c-accent: #861211;
     --c-light: #E2E2E0;
 
-    /* Arrière-plans clairs */
+    /* Fonds */
     --c-bg: #E2E2E0;
-    --c-bg-soft: #E2E2E0;
     --c-surface: #E2E2E0;
-    --c-surface-raised: #E2E2E0;
-    --c-surface-hover: #E2E2E0;
+    --c-surface-hover: rgba(40, 117, 116, .10);
 
     /* Textes */
     --c-text: #0E2931;
     --c-muted: #12484C;
     --c-subtle: #287574;
 
-    /* Boutons et accents */
-    --c-primary-dark: #0E2931;
-    --c-primary-light: #287574;
-    --c-accent-dark: #861211;
-    --c-turquoise: #287574;
+    /* Accents */
+    --c-accent-primary: #287574;
+    --c-accent-secondary: #861211;
+
+    /* Transparences */
+    --c-turquoise-soft: rgba(40, 117, 116, .12);
+    --c-red-soft: rgba(134, 18, 17, .09);
+    --c-petrol-soft: rgba(18, 72, 76, .08);
 
     /* Bordures */
-    --c-border: #287574;
-    --c-border-strong: #12484C;
+    --c-border: rgba(18, 72, 76, .20);
+    --c-border-strong: #287574;
 
     /* États */
-    --c-ok-bg: #E2E2E0;
-    --c-ok: #12484C;
+    --c-success: #12484C;
+    --c-danger: #861211;
 
-    --c-err-bg: #E2E2E0;
-    --c-err: #861211;
-
-    --c-warning-bg: #E2E2E0;
-    --c-warning: #861211;
-
-    /* Formes et ombres */
+    /* Dimensions */
     --radius-sm: 8px;
     --radius-md: 14px;
     --radius-lg: 20px;
 
-    --shadow-sm: 0 2px 8px rgba(14, 41, 49, .08);
+    /* Ombres */
+    --shadow-sm: 0 2px 8px rgba(14, 41, 49, .07);
     --shadow-md: 0 5px 18px rgba(14, 41, 49, .10);
     --shadow-lg: 0 12px 30px rgba(14, 41, 49, .14);
 
@@ -52,3 +59,600 @@
     color-scheme: light;
 }
 
+
+/* =========================================================
+   2. RESET ET BASE
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+a {
+    color: var(--c-turquoise);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover {
+    color: var(--c-accent);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+
+/* =========================================================
+   3. STRUCTURE GÉNÉRALE
+========================================================= */
+
+.wrap {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+}
+
+main {
+    min-height: 70vh;
+    padding-top: 35px;
+    padding-bottom: 45px;
+}
+
+.center {
+    text-align: center;
+}
+
+.skip {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip:focus {
+    left: 15px;
+    top: 15px;
+    z-index: 1000;
+    padding: 10px;
+    background: var(--c-dark);
+    color: var(--c-light);
+}
+
+
+/* =========================================================
+   4. NAVIGATION
+========================================================= */
+
+.topbar {
+    background: var(--c-dark);
+    color: var(--c-light);
+    border-bottom: 4px solid var(--c-turquoise);
+    box-shadow: var(--shadow-md);
+}
+
+.topbar-in {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.brand {
+    color: var(--c-light);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand:hover {
+    color: var(--c-turquoise);
+}
+
+.topbar nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.topbar nav a {
+    color: var(--c-light);
+    font-weight: 500;
+}
+
+.topbar nav a:hover {
+    color: var(--c-turquoise);
+}
+
+.who {
+    color: var(--c-light);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   5. CARTES
+========================================================= */
+
+.card {
+    position: relative;
+    background: var(--c-surface);
+    color: var(--c-dark);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.card:hover {
+    border-color: var(--c-turquoise);
+    box-shadow: var(--shadow-md);
+}
+
+.card h1,
+.card h2,
+.card h3 {
+    color: var(--c-dark);
+}
+
+.card-narrow {
+    max-width: 520px;
+    margin: 40px auto;
+}
+
+
+/* Accent décoratif */
+.card-accent {
+    border-top: 4px solid var(--c-turquoise);
+}
+
+.card-highlight {
+    border-left: 4px solid var(--c-accent);
+}
+
+
+/* =========================================================
+   6. TITRES ET TEXTES
+========================================================= */
+
+h1,
+h2,
+h3,
+h4 {
+    color: var(--c-dark);
+    line-height: 1.3;
+}
+
+h1 {
+    font-size: clamp(27px, 4vw, 38px);
+}
+
+h2 {
+    font-size: 25px;
+    margin-top: 30px;
+    border-left: 4px solid var(--c-turquoise);
+    padding-left: 12px;
+}
+
+h3 {
+    font-size: 19px;
+}
+
+p {
+    margin: 12px 0;
+}
+
+.hint {
+    color: var(--c-muted);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   7. BOUTONS
+========================================================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 20px;
+
+    background: var(--c-primary);
+    color: var(--c-light);
+
+    border: 1px solid var(--c-primary);
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.btn:hover {
+    background: var(--c-turquoise);
+    border-color: var(--c-turquoise);
+    color: var(--c-light);
+    transform: translateY(-2px);
+}
+
+
+/* Bouton secondaire turquoise */
+
+.btn-secondary {
+    background: var(--c-turquoise);
+    border-color: var(--c-turquoise);
+    color: var(--c-light);
+}
+
+.btn-secondary:hover {
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+}
+
+
+/* Bouton rouge brique */
+
+.btn-danger {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: var(--c-light);
+}
+
+.btn-danger:hover {
+    background: var(--c-dark);
+    border-color: var(--c-dark);
+}
+
+
+/* Bouton discret */
+
+.btn-link {
+    background: transparent;
+    border: none;
+    color: var(--c-turquoise);
+    padding: 5px;
+    cursor: pointer;
+}
+
+.btn-link:hover {
+    color: var(--c-accent);
+}
+
+
+/* =========================================================
+   8. FORMULAIRES
+========================================================= */
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--c-dark);
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+
+    background: var(--c-light);
+    color: var(--c-dark);
+
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+
+    outline: none;
+    transition: var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--c-turquoise);
+    box-shadow: 0 0 0 3px var(--c-turquoise-soft);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(14, 41, 49, .55);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+/* =========================================================
+   9. ALERTES
+========================================================= */
+
+.alert {
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-border);
+    background: var(--c-turquoise-soft);
+    color: var(--c-dark);
+}
+
+.alert-success {
+    border-left: 5px solid var(--c-primary);
+}
+
+.alert-error {
+    border-left: 5px solid var(--c-accent);
+    background: var(--c-red-soft);
+}
+
+.error {
+    color: var(--c-accent);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   10. BADGES
+========================================================= */
+
+.badge {
+    display: inline-block;
+    padding: 5px 11px;
+    background: var(--c-turquoise);
+    color: var(--c-light);
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-success {
+    background: var(--c-primary);
+    color: var(--c-light);
+}
+
+.badge-warning {
+    background: var(--c-turquoise);
+    color: var(--c-light);
+}
+
+.badge-danger {
+    background: var(--c-accent);
+    color: var(--c-light);
+}
+
+.badge-info {
+    background: var(--c-dark);
+    color: var(--c-light);
+}
+
+
+/* =========================================================
+   11. TABLEAUX
+========================================================= */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--c-surface);
+    color: var(--c-dark);
+}
+
+th {
+    padding: 14px;
+    text-align: left;
+    background: var(--c-primary);
+    color: var(--c-light);
+    font-weight: 700;
+}
+
+td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--c-border);
+}
+
+tr:hover td {
+    background: var(--c-surface-hover);
+}
+
+.table-wrap form {
+    margin: 0;
+}
+
+.table-wrap select {
+    min-width: 120px;
+}
+
+
+/* =========================================================
+   12. GRILLES ET STATISTIQUES
+========================================================= */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    padding: 22px;
+    background: var(--c-light);
+    border: 1px solid var(--c-border);
+    border-bottom: 4px solid var(--c-turquoise);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.stat:nth-child(even) {
+    border-bottom-color: var(--c-accent);
+}
+
+.stat .num {
+    display: block;
+    margin-top: 8px;
+    color: var(--c-turquoise);
+    font-size: 28px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   13. BARRES ET INDICATEURS
+========================================================= */
+
+.progress {
+    width: 100%;
+    height: 9px;
+    background: var(--c-petrol-soft);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--c-turquoise);
+    border-radius: 20px;
+}
+
+.progress-bar-danger {
+    background: var(--c-accent);
+}
+
+
+/* =========================================================
+   14. OUTILS ET ÉLÉMENTS DIVERS
+========================================================= */
+
+form.inline {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.empty {
+    padding: 30px;
+    text-align: center;
+    color: var(--c-muted);
+    background: var(--c-light);
+    border: 1px dashed var(--c-turquoise);
+    border-radius: var(--radius-md);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 25px 0;
+}
+
+
+/* =========================================================
+   15. PIED DE PAGE
+========================================================= */
+
+.footer {
+    padding: 25px 0;
+    margin-top: 30px;
+    border-top: 3px solid var(--c-turquoise);
+    color: var(--c-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   16. RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .topbar-in {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 0;
+    }
+
+    .topbar nav {
+        gap: 12px;
+    }
+
+    .wrap {
+        width: min(100% - 24px, 1120px);
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions .btn {
+        width: 100%;
+    }
+}
