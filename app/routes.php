@@ -26,3 +26,7 @@ Flight::route('GET /trips', ['TripController', 'index']);
 Flight::route('GET /bookings', ['BookingController', 'index']);
 Flight::route('POST /bookings/create', ['BookingController', 'create']);
 Flight::route('POST /bookings/status', ['BookingController', 'updateStatus']);
+
+Flight::route('GET /bookings/@id/edit', ['BookingController', 'edit']);
+Flight::route('POST /bookings/update', ['BookingController', 'update']);
+Flight::route('POST /bookings/delete', ['BookingController', 'delete']);
