@@ -6,28 +6,28 @@ return function (PDO $pdo) {
         [
             'name' => 'Administrateur',
             'phone' => '0340000001',
-            'email' => 'admin@malakilaki.mg',
+            'email' => 'admin@gmail.com',
             'password' => 'Admin123!',
             'role' => 'admin'
         ],
         [
             'name' => 'Responsable agence',
             'phone' => '0340000002',
-            'email' => 'gerant@malakilaki.mg',
+            'email' => 'gerant@gmail.com',
             'password' => 'Gerant123!',
             'role' => 'gerant'
         ],
         [
             'name' => 'Agent agence',
             'phone' => '0340000003',
-            'email' => 'agent@malakilaki.mg',
+            'email' => 'agent@gmail.com',
             'password' => 'Agent123!',
             'role' => 'agent'
         ],
         [
             'name' => 'Client test',
             'phone' => '0340000004',
-            'email' => 'client@malakilaki.mg',
+            'email' => 'client@gmail.com',
             'password' => 'Client123!',
             'role' => 'client'
         ],
