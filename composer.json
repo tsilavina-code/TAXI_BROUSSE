@@ -1,0 +1,9 @@
+{
+    "name": "mon-projet/taxi-brousse",
+    "description": "Application de gestion Taxi Brousse (FlightPHP)",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "mikecao/flight": "^3.0"
+    }
+}

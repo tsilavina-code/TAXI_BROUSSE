@@ -1,0 +1,9 @@
+cat > .gitignore << 'EOF'
+/vendor/
+tmp/*
+!tmp/.gitkeep
+database/*.sqlite
+.DS_Store
+EOF
+
+touch tmp/.gitkeep
