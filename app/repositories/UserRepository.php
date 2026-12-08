@@ -1,35 +1,43 @@
 <?php
 class UserRepository {
-    private $pdo;
+    private PDO $pdo;
+    public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
-    // Les comptes supprimés logiquement (deleted_at) sont invisibles partout
-    public function find($id) {
+    public function find(int $id) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL");
         $stmt->execute([$id]);
-        return $stmt->fetch();   // false si absent
+        return $stmt->fetch();
     }
-
-    public function findByEmail($email) {
+    public function findByEmail(string $email) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = ? AND deleted_at IS NULL");
         $stmt->execute([$email]);
         return $stmt->fetch();
     }
-
-    public function emailExists($email) {
+    public function emailExists(string $email): bool {
         $stmt = $this->pdo->prepare("SELECT 1 FROM users WHERE email = ?");
         $stmt->execute([$email]);
         return (bool)$stmt->fetchColumn();
     }
-
-    public function create($name, $email, $passwordHash, $role) {
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)"
-        );
-        $stmt->execute([$name, $email, $passwordHash, $role]);
+    public function create(string $name, string $email, string $passwordHash, string $role, ?string $phone = null): int {
+        $stmt = $this->pdo->prepare("INSERT INTO users (name, phone, email, password, role) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$name, $phone, $email, $passwordHash, $role]);
         return (int)$this->pdo->lastInsertId();
+    }
+    public function allByRole(?string $role = null): array {
+        if ($role !== null) {
+            $stmt = $this->pdo->prepare("SELECT id, name, phone, email, role, created_at FROM users WHERE role = ? AND deleted_at IS NULL ORDER BY name");
+            $stmt->execute([$role]);
+        } else {
+            $stmt = $this->pdo->query("SELECT id, name, phone, email, role, created_at FROM users WHERE deleted_at IS NULL ORDER BY role, name");
+        }
+        return $stmt->fetchAll();
+    }
+    public function updateRole(int $id, string $role): void {
+        $stmt = $this->pdo->prepare("UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+        $stmt->execute([$role, $id]);
+    }
+    public function deactivate(int $id): void {
+        $stmt = $this->pdo->prepare("UPDATE users SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
+        $stmt->execute([$id]);
     }
 }

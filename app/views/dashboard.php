@@ -1,5 +1,10 @@
 <?php $u = current_user(); ?>
-<h1>Tableau de bord</h1>
+<h1>Espace client</h1>
 <div class="card">
-    <p>Bonjour <strong><?= e($u['name']) ?></strong>, vous êtes connecté en tant que <span class="badge"><?= e($u['role']) ?></span>.</p>
+    <p>Bonjour <strong><?= e($u['name']) ?></strong>.</p>
+    <p>Bienvenue dans votre espace client MALAKILAKI. Vous pouvez consulter les trajets et suivre vos réservations.</p>
+    <div class="actions">
+        <a class="btn" href="<?= e(url('/trips')) ?>">Voir les trajets</a>
+        <a class="btn btn-secondary" href="<?= e(url('/bookings')) ?>">Mes réservations</a>
+    </div>
 </div>
