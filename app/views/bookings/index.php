@@ -9,6 +9,7 @@
                 <?php if (in_array($role, ['admin','gerant','agent'], true)): ?><th>Client</th><?php endif; ?>
                 <th>Trajet</th><th>Date</th><th>Total</th><th>Statut</th>
                 <?php if (in_array($role, ['admin','gerant','agent'], true)): ?><th>Modifier le statut</th><?php endif; ?>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -32,6 +33,18 @@
                     </form>
                 </td>
                 <?php endif; ?>
+
+                <td>
+                    <?php if ($booking['status'] !== 'cancelled'): ?>
+                        <a class="btn btn-secondary" href="<?= e(url('/bookings/' . (int)$booking['id'] . '/edit')) ?>">Modifier</a>
+                    <?php endif; ?>
+                    <form method="post" action="<?= e(url('/bookings/delete')) ?>" class="inline">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= (int)$booking['id'] ?>">
+                        <button class="btn btn-link" type="submit"
+                                onclick="return confirm('Supprimer cette réservation ?');">Supprimer</button>
+                    </form>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
