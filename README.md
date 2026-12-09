@@ -32,10 +32,14 @@ php database/seed.php
 Exécuter le schéma puis les données de démonstration :
 
 ```bash
-sqlite3 database/taxi_brousse.sqlite < database/schema.sql
-sqlite3 database/taxi_brousse.sqlite < database/seed.sql
+sqlite3 database/taxi_brousse.sqlite < schema.sql
+sqlite3 database/taxi_brousse.sqlite < seed.sql
 ```
 
-`database/schema.sql` et `database/seed.sql` doivent être présents avant d’utiliser cette option. Ils ne sont pas encore fournis dans le dépôt.
+Ces scripts SQL à la racine reprennent le schéma des migrations et les données des seeders PHP.
 
 **Ne pas mélanger les deux options sur la même base.** La base SQLite est créée à l’emplacement `database/taxi_brousse.sqlite`, défini dans `app/config.php`. Si le fichier existe déjà, les commandes le réutilisent et ne le réinitialisent pas automatiquement.
+
+NB :pour les insert avec mdo deja hashe on a executer ceci pour les avoir :
+php -r 'echo password_hash("Admin123!", PASSWORD_DEFAULT), PHP_EOL;'
+on choisi le mot de passe en claire puis on hash ,cela a été fait ainsi car si on insert directement le mot de passe en claire la base ne hash pas automtiquement donc il faut utiliser cette commande et insérer le mot de passe hasher obtenu
