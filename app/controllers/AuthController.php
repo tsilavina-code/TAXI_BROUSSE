@@ -12,7 +12,7 @@ class AuthController
         }
 
         view('auth/register', [
-            'values' => ['name' => '', 'email' => ''],
+            'values' => ['name' => '', 'phone' => '', 'email' => ''],
             'errors' => [],
         ], 'Inscription');
     }
@@ -25,6 +25,7 @@ class AuthController
 
         $values = [
             'name'  => trim(post('name')),
+            'phone' => trim(post('phone')),
             'email' => strtolower(trim(post('email'))),
         ];
 
@@ -37,18 +38,16 @@ class AuthController
             try {
                 // L'inscription publique crée toujours un client.
                 // Le rôle n'est jamais récupéré depuis le formulaire.
-                $id = $repo->create(
+                $repo->create(
                     $values['name'],
                     $values['email'],
                     password_hash($password, PASSWORD_DEFAULT),
-                    'client'
+                    'client',
+                    Validator::normalizeMadagascarPhone($values['phone'])
                 );
 
-                session_regenerate_id(true);
-                $_SESSION['user_id'] = $id;
-
-                flash('success', 'Votre compte client a été créé. Bienvenue !');
-                go('/dashboard');
+                flash('success', 'Votre compte a été créé avec succès. Connectez-vous avec le bouton « J’ai déjà un compte ».');
+                go('/register');
             } catch (PDOException $e) {
                 // SQLite peut retourner le code SQLSTATE 23000 pour une contrainte UNIQUE.
                 if ($e->getCode() === '23000') {
