@@ -9,6 +9,12 @@ class Validator {
             $errors['name'] = 'Le nom doit contenir entre 2 et 100 caractères.';
         }
 
+        if (trim($v['phone']) === '') {
+            $errors['phone'] = 'Le numéro de téléphone est obligatoire.';
+        } elseif (self::normalizeMadagascarPhone($v['phone']) === null) {
+            $errors['phone'] = 'Saisissez un numéro mobile valide (ex. 0341234567 ou +261 34 12 345 67).';
+        }
+
         if ($v['email'] === '') {
             $errors['email'] = "L'e-mail est obligatoire.";
         } elseif (!filter_var($v['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($v['email']) > 150) {
@@ -28,5 +34,19 @@ class Validator {
         }
 
         return $errors;
+    }
+
+    public static function normalizeMadagascarPhone(string $phone): ?string {
+        $phone = trim($phone);
+        if ($phone === '' || !preg_match('/^\+?[0-9\s().-]+$/', $phone)) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $phone);
+        if (strlen($digits) === 12 && substr($digits, 0, 3) === '261') {
+            $digits = '0' . substr($digits, 3);
+        }
+
+        return preg_match('/^03[0-9]{8}$/', $digits) ? $digits : null;
     }
 }
