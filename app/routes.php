@@ -10,13 +10,7 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 
-Flight::route('GET /dashboard', function () {
-    require_login();
-    $u = current_user();
-    if ($u['role'] === 'admin') go('/admin/users');
-    if (in_array($u['role'], ['agent','gerant'], true)) go('/bookings');
-    view('dashboard', [], 'Espace client');
-});
+Flight::route('GET /dashboard', ['DashboardController', 'index']);
 
 Flight::route('GET /admin/users', ['AdminController', 'users']);
 Flight::route('POST /admin/users/create', ['AdminController', 'createUser']);

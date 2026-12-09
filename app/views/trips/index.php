@@ -1,6 +1,20 @@
 <h1>Trajets disponibles</h1>
 <p>Consultez les départs proposés et les places encore disponibles.</p>
 
+<div class="card">
+    <form method="get" action="<?= e(url('/trips')) ?>" class="actions">
+        <label for="category">Catégorie</label>
+        <select id="category" name="category">
+            <option value="0">Toutes les catégories</option>
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= (int)$cat['id'] ?>" <?= $selectedCategory === (int)$cat['id'] ? 'selected' : '' ?>><?= e($cat['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button class="btn" type="submit">Filtrer</button>
+    </form>
+    <p><?= (int)$pagination['total'] ?> trajet(s) trouvé(s)</p>
+</div>
+
 <?php if ($user && in_array($user['role'], ['admin', 'gerant'], true)): ?>
     <section class="card trip-create">
         <h2>Ajouter un trajet</h2>
@@ -93,7 +107,9 @@
                 <a class="btn" href="<?= e(url('/login')) ?>">Connectez-vous pour réserver</a>
             <?php elseif ((int)$trip['available_seats'] < 1): ?>
                 <p class="error">Complet</p>
+                <?= pagination_links($pagination, '/bookings') ?>
             <?php endif; ?>
+            <?= pagination_links($pagination, '/trips', ['category' => $selectedCategory]) ?>
         </article>
     <?php endforeach; ?>
     </div>
