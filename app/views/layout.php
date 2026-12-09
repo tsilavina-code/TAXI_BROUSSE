@@ -21,7 +21,9 @@
                     <a href="<?= e(url('/bookings')) ?>">Réservations</a>
                 <?php endif; ?>
                 <?php if ($user['role'] === 'admin'): ?><a href="<?= e(url('/admin/users')) ?>">Utilisateurs</a><?php endif; ?>
-                <span class="who"><?= e($user['name']) ?> <span class="badge"><?= e(role_label($user['role'])) ?></span></span>
+                <span class="who"><?= e($user['name']) ?> <span class="badge badge-<?= e($user['role']) ?>">
+    <?= e(role_label($user['role'])) ?>
+</span></span>
                 <form method="post" action="<?= e(url('/logout')) ?>" class="inline"><?= csrf_field() ?><button type="submit" class="btn btn-link">Déconnexion</button></form>
             <?php else: ?>
                 <a href="<?= e(url('/login')) ?>">Connexion</a>
