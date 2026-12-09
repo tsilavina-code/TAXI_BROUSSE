@@ -10,6 +10,8 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/AdminController.php';
 require_once __DIR__ . '/controllers/TripController.php';
 require_once __DIR__ . '/controllers/BookingController.php';
+require_once __DIR__ . '/repositories/DashboardRepository.php';
+require_once __DIR__ . '/controllers/DashboardController.php';
 
 define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 

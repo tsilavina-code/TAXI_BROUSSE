@@ -22,7 +22,7 @@ function view($name, array $data=[], $title='') {
 }
 function show_error($code,$title,$message) {
     Flight::response()->status($code); http_response_code($code);
-    view('errors/error',['code'=>$code,'message'=>$message],$title);
+    view('errors/error',['code'=>$code,'title'=>$title,'message'=>$message],$title);
 }
 function abort($code,$title,$message) { show_error($code,$title,$message); exit; }
 function field_error(array $errors,$key) {
@@ -37,4 +37,29 @@ function role_label($role) {
 }
 function status_label($status) {
     return ['pending'=>'En attente','confirmed'=>'Confirmée','cancelled'=>'Annulée'][$status] ?? $status;
+}
+
+function paginate(int $total, int $perPage): array {
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page = max(1, min((int)($_GET['page'] ?? 1), $pages));
+    return ['page'=>$page, 'pages'=>$pages, 'per_page'=>$perPage,
+            'total'=>$total, 'offset'=>($page - 1) * $perPage];
+}
+
+function pagination_links(array $p, string $path, array $params = []): string {
+    if ($p['pages'] <= 1) return '';
+    $params = array_filter($params, fn($v) => $v !== '' && $v !== null && $v !== 0);
+    $link = function (int $n) use ($path, $params) {
+        $q = $n > 1 ? $params + ['page' => $n] : $params;
+        return url($path) . ($q ? '?' . http_build_query($q) : '');
+    };
+    $html = '<nav class="pagination" aria-label="Pagination">';
+    if ($p['page'] > 1) $html .= '<a class="btn btn-secondary" href="'.e($link($p['page'] - 1)).'">« Précédent</a>';
+    for ($i = 1; $i <= $p['pages']; $i++) {
+        $html .= $i === $p['page']
+            ? '<span class="btn" aria-current="page">'.$i.'</span>'
+            : '<a class="btn btn-secondary" href="'.e($link($i)).'">'.$i.'</a>';
+    }
+    if ($p['page'] < $p['pages']) $html .= '<a class="btn btn-secondary" href="'.e($link($p['page'] + 1)).'">Suivant »</a>';
+    return $html . '</nav>';
 }
