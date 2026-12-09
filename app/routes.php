@@ -23,6 +23,7 @@ Flight::route('POST /admin/users/create', ['AdminController', 'createUser']);
 Flight::route('POST /admin/users/deactivate', ['AdminController', 'deactivateUser']);
 
 Flight::route('GET /trips', ['TripController', 'index']);
+Flight::route('POST /trips/create', ['TripController', 'create']);
 Flight::route('GET /bookings', ['BookingController', 'index']);
 Flight::route('POST /bookings/create', ['BookingController', 'create']);
 Flight::route('POST /bookings/status', ['BookingController', 'updateStatus']);
