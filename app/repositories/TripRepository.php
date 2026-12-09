@@ -18,6 +18,36 @@ class TripRepository {
                 ORDER BY t.departure_datetime";
         return $this->pdo->query($sql)->fetchAll();
     }
+
+    public function categories(): array {
+        return $this->pdo->query("SELECT id, name FROM trip_categories ORDER BY name")->fetchAll();
+    }
+
+    public function create(
+        int $categoryId,
+        string $departureCity,
+        string $arrivalCity,
+        string $departureDatetime,
+        int $price,
+        int $totalSeats
+    ): int {
+        $stmt = $this->pdo->prepare("
+            INSERT INTO trips (
+                category_id, departure_city, arrival_city, departure_datetime, price, total_seats
+            ) VALUES (?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([
+            $categoryId,
+            $departureCity,
+            $arrivalCity,
+            $departureDatetime,
+            $price,
+            $totalSeats,
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
     public function find(int $id) {
         $stmt = $this->pdo->prepare("SELECT t.*, c.name AS category_name,
             (t.total_seats - COALESCE((
