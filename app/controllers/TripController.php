@@ -1,7 +1,21 @@
 <?php
 class TripController {
     public static function index() {
-        self::renderIndex();
+        $repo = new TripRepository(Flight::db());
+        $categories = $repo->categories();
+        $categoryId = (int)($_GET['category'] ?? 0);
+        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) $categoryId = 0;
+    
+        $pagination = paginate($repo->countUpcoming($categoryId ?: null), 6);   // 6 trajets par page
+        $trips = $repo->pageUpcoming($categoryId ?: null, $pagination['per_page'], $pagination['offset']);
+    
+        $u = current_user();
+        $clients = ($u && in_array($u['role'], ['admin','gerant','agent'], true))
+            ? (new UserRepository(Flight::db()))->allByRole('client') : [];
+        view('trips/index', [
+            'trips' => $trips, 'user' => $u, 'clients' => $clients,
+            'categories' => $categories, 'selectedCategory' => $categoryId, 'pagination' => $pagination,
+        ], 'Trajets disponibles');
     }
 
     public static function create() {

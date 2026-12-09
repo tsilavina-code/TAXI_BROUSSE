@@ -9,7 +9,9 @@ class BookingController {
         } else {
             $bookings = $repo->forUser((int)$u['id']);
         }
-        view('bookings/index', ['bookings'=>$bookings, 'role'=>$u['role']], 'Réservations');
+        $pagination = paginate(count($bookings), 10);      // 10 réservations par page
+        $bookings = array_slice($bookings, $pagination['offset'], $pagination['per_page']);
+        view('bookings/index', ['bookings'=>$bookings, 'role'=>$u['role'], 'pagination'=>$pagination], 'Réservations');
     }
     public static function create() {
         require_login();
