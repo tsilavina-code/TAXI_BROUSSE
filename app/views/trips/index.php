@@ -110,7 +110,6 @@
                 <a class="btn" href="<?= e(url('/login')) ?>">Connectez-vous pour réserver</a>
             <?php elseif ((int)$trip['available_seats'] < 1): ?>
                 <p class="error">Complet</p>
-                <?= pagination_links($pagination, '/bookings') ?>
             <?php endif; ?>
             <?= pagination_links($pagination, '/trips', ['category' => $selectedCategory]) ?>
         </article>

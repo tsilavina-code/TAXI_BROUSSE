@@ -2,21 +2,54 @@
 class TripController {
     public static function index() {
         $repo = new TripRepository(Flight::db());
-        $categories = $repo->categories();
-        $categoryId = (int)($_GET['category'] ?? 0);
-        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) $categoryId = 0;
-        $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 50);      // recherche, 50 caractères max
     
-        $pagination = paginate($repo->countUpcoming($categoryId ?: null, $q), 6);
-        $trips = $repo->pageUpcoming($categoryId ?: null, $pagination['per_page'], $pagination['offset'], $q);
+        $categories = $repo->categories();
+    
+        $categoryId = (int)($_GET['category'] ?? 0);
+    
+        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) {
+            $categoryId = 0;
+        }
+    
+        $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 50);
+    
+        $pagination = paginate(
+            $repo->countUpcoming($categoryId ?: null, $q),
+            6
+        );
+    
+        $trips = $repo->pageUpcoming(
+            $categoryId ?: null,
+            $pagination['per_page'],
+            $pagination['offset'],
+            $q
+        );
     
         $u = current_user();
-        $clients = ($u && in_array($u['role'], ['admin','gerant','agent'], true))
-            ? (new UserRepository(Flight::db()))->allByRole('client') : [];
+    
+        $clients = ($u && in_array($u['role'], ['admin', 'gerant', 'agent'], true))
+            ? (new UserRepository(Flight::db()))->allByRole('client')
+            : [];
+    
         view('trips/index', [
-            'trips' => $trips, 'user' => $u, 'clients' => $clients,
-            'categories' => $categories, 'selectedCategory' => $categoryId,
-            'q' => $q, 'pagination' => $pagination,
+            'trips' => $trips,
+            'user' => $u,
+            'clients' => $clients,
+            'categories' => $categories,
+            'selectedCategory' => $categoryId,
+            'q' => $q,
+            'pagination' => $pagination,
+    
+            
+            'errors' => [],
+            'values' => [
+                'category_id' => '',
+                'departure_city' => '',
+                'arrival_city' => '',
+                'departure_datetime' => '',
+                'price' => '',
+                'total_seats' => '',
+            ],
         ], 'Trajets disponibles');
     }
 
