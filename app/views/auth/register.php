@@ -11,6 +11,14 @@
         </div>
 
         <div class="field">
+            <label for="phone">Numéro de téléphone</label>
+            <input id="phone" name="phone" type="tel" required maxlength="20"
+                   autocomplete="tel" value="<?= e($values['phone']) ?>"<?= aria_invalid($errors, 'phone') ?>>
+            <p class="hint">Numéro mobile valide,exemple : 0341234567 ou +261 34 12 345 67 tous operateurs inclu(Orange,Airtel,Yas)</p>
+            <?= field_error($errors, 'phone') ?>
+        </div>
+
+        <div class="field">
             <label for="email">Adresse e-mail</label>
             <input id="email" name="email" type="email" required maxlength="150"
                    autocomplete="email" value="<?= e($values['email']) ?>"<?= aria_invalid($errors, 'email') ?>>
