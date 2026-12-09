@@ -3,6 +3,8 @@
 
 <div class="card">
     <form method="get" action="<?= e(url('/trips')) ?>" class="actions">
+        <label for="q">Recherche</label>
+        <input id="q" type="search" name="q" value="<?= e($q) ?>" placeholder="Ville de départ ou d'arrivée">
         <label for="category">Catégorie</label>
         <select id="category" name="category">
             <option value="0">Toutes les catégories</option>
@@ -10,7 +12,8 @@
                 <option value="<?= (int)$cat['id'] ?>" <?= $selectedCategory === (int)$cat['id'] ? 'selected' : '' ?>><?= e($cat['name']) ?></option>
             <?php endforeach; ?>
         </select>
-        <button class="btn" type="submit">Filtrer</button>
+        <button class="btn" type="submit">Rechercher</button>
+        <a class="btn btn-secondary" href="<?= e(url('/trips')) ?>">Réinitialiser</a>
     </form>
     <p><?= (int)$pagination['total'] ?> trajet(s) trouvé(s)</p>
 </div>
