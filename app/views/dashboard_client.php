@@ -1,4 +1,5 @@
 <?php $u = current_user(); ?>
+<?php include __DIR__ . '/dashboard-banner.php'; ?>
 <h1>Espace client</h1>
 <div class="card">
     <p>Bonjour <strong><?= e($u['name']) ?></strong>.</p>

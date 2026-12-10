@@ -1,3 +1,5 @@
+<?php include __DIR__ . '/dashboard-banner.php'; ?>
+
 <h1>Tableau de bord</h1>
 <p class="dashboard-intro">Bonjour <strong><?= e($user['name']) ?></strong>, voici l'état de l'activité.</p>
 

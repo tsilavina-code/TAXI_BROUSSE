@@ -24,12 +24,12 @@ $isActive = static function (string $path) use ($currentPath): bool {
 <div class="app-layout">
     <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
         <a class="sidebar-brand" href="<?= e(url('/')) ?>">
-            <span class="brand-mark" aria-hidden="true">M</span>
-            <span>MALAKILAKI<small>Transport & voyages</small></span>
-        </a>
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <span>MALAKILAKI<small>Transport & voyages</small></span>
+</a>
 
         <?php if ($user): ?>
-            <div class="sidebar-context">
+            <div class="sidebar-context"
                 <span class="context-dot" aria-hidden="true"></span>
                 Espace <?= e(role_label($user['role'])) ?>
             </div>

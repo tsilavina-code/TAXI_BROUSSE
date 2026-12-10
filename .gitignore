@@ -1,9 +1,20 @@
+# Dépendances
 /vendor/
+
+# Fichiers temporaires
 tmp/*
 !tmp/.gitkeep
+
+# Base de données locale
 database/*.sqlite
+
+# Polices locales
+public/fonts/
+
+# Fichiers système
 .DS_Store
+
+# Fichiers non partagés
 .gitignore
 Flightphp-Avancement-20261208.md
 README.md
-touch tmp/.gitkeep
