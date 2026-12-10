@@ -57,10 +57,13 @@ class BookingRepository {
 
     public function find(int $id) {
         $stmt = $this->pdo->prepare("SELECT b.*, bl.id AS line_id, bl.trip_id, bl.seats, bl.unit_price,
-            t.departure_city, t.arrival_city, t.departure_datetime, t.total_seats
+            t.departure_city, t.arrival_city, t.departure_datetime, t.total_seats,
+            u.name AS client_name, u.email AS client_email, a.name AS agent_name
             FROM bookings b
             JOIN booking_lines bl ON bl.booking_id=b.id
             JOIN trips t ON t.id=bl.trip_id
+            JOIN users u ON u.id=b.user_id
+            LEFT JOIN users a ON a.id=b.agent_id
             WHERE b.id=? AND b.deleted_at IS NULL");
         $stmt->execute([$id]);
         return $stmt->fetch();

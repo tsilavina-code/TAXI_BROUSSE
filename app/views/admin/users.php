@@ -34,11 +34,12 @@
 
 <h2>Comptes enregistrés</h2>
 <div class="card">
+    <p class="list-count"><?= (int)$pagination['total'] ?> compte(s) trouvé(s)</p>
     <?php if (!$users): ?>
         <p>Aucun utilisateur trouvé.</p>
     <?php else: ?>
         <div class="table-wrap"><table>
-            <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Rôle</th><th>Création</th><th>Action</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Rôle</th><th>Création</th><th>Actions</th></tr></thead>
             <tbody>
             <?php foreach ($users as $item): ?>
                 <tr>
@@ -46,16 +47,20 @@
                     <td><?= e($item['email']) ?></td><td><?= e(role_label($item['role'])) ?></td>
                     <td><?= e($item['created_at']) ?></td>
                     <td>
+                        <div class="row-actions">
+                        <a class="btn btn-secondary btn-sm" href="<?= e(url('/admin/users/' . (int)$item['id'])) ?>">Détails</a>
                         <?php if ((int)$item['id'] !== (int)current_user()['id']): ?>
                         <form method="post" action="<?= e(url('/admin/users/deactivate')) ?>" onsubmit="return confirm('Désactiver ce compte ?')">
                             <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
-                            <button class="btn btn-secondary" type="submit">Désactiver</button>
+                            <button class="btn btn-secondary btn-sm" type="submit">Désactiver</button>
                         </form>
                         <?php else: ?>Compte actuel<?php endif; ?>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table></div>
     <?php endif; ?>
+    <?= pagination_links($pagination, '/admin/users', ['role' => $selectedRole]) ?>
 </div>

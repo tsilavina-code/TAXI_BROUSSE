@@ -62,6 +62,14 @@ class BookingController {
         }
         return $b;
     }
+
+    public static function show($id) {
+        $booking = self::loadAllowed((int) $id);
+        view('bookings/show', [
+            'booking' => $booking,
+            'user' => current_user(),
+        ], 'Détails de la réservation');
+    }
     
     public static function edit($id) {
         $b = self::loadAllowed((int)$id);

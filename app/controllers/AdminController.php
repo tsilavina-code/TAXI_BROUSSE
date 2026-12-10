@@ -5,8 +5,26 @@ class AdminController {
         $role = trim((string)($_GET['role'] ?? ''));
         $allowed = ['client','agent','gerant','admin'];
         if ($role !== '' && !in_array($role, $allowed, true)) $role = '';
-        $users = (new UserRepository(Flight::db()))->allByRole($role === '' ? null : $role);
-        view('admin/users', ['users'=>$users, 'selectedRole'=>$role], 'Gestion des utilisateurs');
+        $repo = new UserRepository(Flight::db());
+        $pagination = paginate($repo->countByRole($role === '' ? null : $role), 10);
+        $users = $repo->pageByRole(
+            $role === '' ? null : $role,
+            $pagination['per_page'],
+            $pagination['offset']
+        );
+        view('admin/users', [
+            'users' => $users,
+            'selectedRole' => $role,
+            'pagination' => $pagination,
+        ], 'Gestion des utilisateurs');
+    }
+    public static function showUser($id) {
+        require_role(['admin']);
+        $user = (new UserRepository(Flight::db()))->findForAdmin((int) $id);
+        if (!$user) {
+            abort(404, 'Utilisateur introuvable', "Ce compte n'existe pas ou a été désactivé.");
+        }
+        view('admin/user_show', ['item' => $user], 'Détails du compte');
     }
     public static function createUser() {
         require_role(['admin']);

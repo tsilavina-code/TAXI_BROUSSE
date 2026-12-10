@@ -1,26 +1,33 @@
 <h1>Trajets disponibles</h1>
 <p>Consultez les départs proposés et les places encore disponibles.</p>
 
-<div class="card">
-    <form method="get" action="<?= e(url('/trips')) ?>" class="actions">
-        <label for="q">Recherche</label>
-        <input id="q" type="search" name="q" value="<?= e($q) ?>" placeholder="Ville de départ ou d'arrivée">
-        <label for="category">Catégorie</label>
-        <select id="category" name="category">
-            <option value="0">Toutes les catégories</option>
-            <?php foreach ($categories as $cat): ?>
-                <option value="<?= (int)$cat['id'] ?>" <?= $selectedCategory === (int)$cat['id'] ? 'selected' : '' ?>><?= e($cat['name']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button class="btn" type="submit">Rechercher</button>
-        <a class="btn btn-secondary" href="<?= e(url('/trips')) ?>">Réinitialiser</a>
+<section class="list-filters" aria-label="Recherche et filtres des trajets">
+    <form method="get" action="<?= e(url('/trips')) ?>" class="filter-toolbar">
+        <div class="field">
+            <label for="q">Rechercher un trajet</label>
+            <input id="q" type="search" name="q" value="<?= e($q) ?>" placeholder="Ville de départ ou d’arrivée">
+        </div>
+        <div class="field">
+            <label for="category">Catégorie</label>
+            <select id="category" name="category">
+                <option value="0">Toutes les catégories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int)$cat['id'] ?>" <?= $selectedCategory === (int)$cat['id'] ? 'selected' : '' ?>>
+                        <?= e($cat['name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button class="btn" type="submit">Filtrer</button>
+        <a class="btn btn-secondary" href="<?= e(url('/trips')) ?>">Effacer les filtres</a>
     </form>
-    <p><?= (int)$pagination['total'] ?> trajet(s) trouvé(s)</p>
-</div>
+    <p class="list-count"><?= (int)$pagination['total'] ?> trajet(s) trouvé(s)</p>
+</section>
 
 <?php if ($user && in_array($user['role'], ['admin', 'gerant'], true)): ?>
-    <section class="card trip-create">
-        <h2>Ajouter un trajet</h2>
+    <details class="trip-create-panel"<?= $errors ? ' open' : '' ?>>
+        <summary>Ajouter un trajet</summary>
+        <div class="trip-create-content">
         <?php if (!$categories): ?>
             <p class="error">Aucune catégorie n’est disponible. Ajoutez d’abord une catégorie de trajet.</p>
         <?php else: ?>
@@ -75,44 +82,40 @@
                 <p class="hint">Le nouveau trajet sera publié avec le statut « programmé ».</p>
             </form>
         <?php endif; ?>
-    </section>
+        </div>
+    </details>
 <?php endif; ?>
 
 <?php if (!$trips): ?>
-    <div class="card"><p>Aucun trajet disponible pour le moment.</p></div>
+    <p class="empty-state">Aucun trajet ne correspond à votre recherche.</p>
 <?php else: ?>
-    <div class="grid">
-    <?php foreach ($trips as $trip): ?>
-        <article class="card">
-            <span class="badge"><?= e($trip['category_name']) ?></span>
-            <h2><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></h2>
-            <p><strong>Départ :</strong> <?= e($trip['departure_datetime']) ?></p>
-            <p><strong>Prix :</strong> <?= number_format((int)$trip['price'], 0, ',', ' ') ?> Ar / place</p>
-            <p><strong>Places disponibles :</strong> <?= (int)$trip['available_seats'] ?></p>
-            <?php if ((int)$trip['available_seats'] > 0 && $user && in_array($user['role'], ['client','agent','gerant','admin'], true)): ?>
-                <form method="post" action="<?= e(url('/bookings/create')) ?>">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="trip_id" value="<?= (int)$trip['id'] ?>">
-                    <?php if (in_array($user['role'], ['agent','gerant','admin'], true)): ?>
-                        <div class="field"><label>Client</label>
-                            <select name="client_id" required>
-                                <option value="">Choisir un client</option>
-                                <?php foreach ($clients as $client): ?>
-                                    <option value="<?= (int)$client['id'] ?>"><?= e($client['name']) ?> — <?= e($client['email']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    <?php endif; ?>
-                    <div class="field"><label>Nombre de places</label><input type="number" name="seats" min="1" max="<?= (int)$trip['available_seats'] ?>" value="1" required></div>
-                    <button class="btn" type="submit">Réserver</button>
-                </form>
-            <?php elseif (!$user): ?>
-                <a class="btn" href="<?= e(url('/login')) ?>">Connectez-vous pour réserver</a>
-            <?php elseif ((int)$trip['available_seats'] < 1): ?>
-                <p class="error">Complet</p>
-            <?php endif; ?>
-            <?= pagination_links($pagination, '/trips', ['category' => $selectedCategory]) ?>
-        </article>
-    <?php endforeach; ?>
+    <div class="table-wrap list-table-wrap">
+        <table class="list-table">
+            <thead>
+                <tr>
+                    <th scope="col">Trajet</th>
+                    <th scope="col">Départ</th>
+                    <th scope="col">Catégorie</th>
+                    <th scope="col">Prix / place</th>
+                    <th scope="col">Places disponibles</th>
+                    <th scope="col"><span class="visually-hidden">Détails</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($trips as $trip): ?>
+                <tr>
+                    <td data-label="Trajet"><strong><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></strong></td>
+                    <td data-label="Départ"><?= e($trip['departure_datetime']) ?></td>
+                    <td data-label="Catégorie"><span class="badge"><?= e($trip['category_name']) ?></span></td>
+                    <td data-label="Prix / place"><?= number_format((int)$trip['price'], 0, ',', ' ') ?> Ar</td>
+                    <td data-label="Places disponibles"><?= (int)$trip['available_seats'] ?></td>
+                    <td data-label="Action">
+                        <a class="btn btn-secondary" href="<?= e(url('/trips/' . (int)$trip['id'])) ?>">Détails</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
     </div>
+    <?= pagination_links($pagination, '/trips', ['category' => $selectedCategory, 'q' => $q]) ?>
 <?php endif; ?>

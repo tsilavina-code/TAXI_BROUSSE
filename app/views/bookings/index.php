@@ -35,19 +35,23 @@
                 <?php endif; ?>
 
                 <td>
+                    <div class="row-actions">
+                    <a class="btn btn-secondary btn-sm" href="<?= e(url('/bookings/' . (int)$booking['id'])) ?>">Détails</a>
                     <?php if ($booking['status'] !== 'cancelled'): ?>
-                        <a class="btn btn-secondary" href="<?= e(url('/bookings/' . (int)$booking['id'] . '/edit')) ?>">Modifier</a>
+                        <a class="btn btn-secondary btn-sm" href="<?= e(url('/bookings/' . (int)$booking['id'] . '/edit')) ?>">Modifier</a>
                     <?php endif; ?>
-                    <form method="post" action="<?= e(url('/bookings/delete')) ?>" class="inline">
+                    <form method="post" action="<?= e(url('/bookings/delete')) ?>" class="inline"
+                          onsubmit="return confirm('Supprimer cette réservation ?')">
                         <?= csrf_field() ?>
                         <input type="hidden" name="id" value="<?= (int)$booking['id'] ?>">
-                        <button class="btn btn-link" type="submit"
-                                onclick="return confirm('Supprimer cette réservation ?');">Supprimer</button>
+                        <button class="btn btn-link" type="submit">Supprimer</button>
                     </form>
+                    </div>
                 </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table></div>
+    <?= pagination_links($pagination, '/bookings') ?>
     <?php endif; ?>
 </div>

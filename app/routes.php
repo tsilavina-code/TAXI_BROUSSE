@@ -13,12 +13,15 @@ Flight::route('POST /logout', ['AuthController', 'logout']);
 Flight::route('GET /dashboard', ['DashboardController', 'index']);
 
 Flight::route('GET /admin/users', ['AdminController', 'users']);
+Flight::route('GET /admin/users/@id', ['AdminController', 'showUser']);
 Flight::route('POST /admin/users/create', ['AdminController', 'createUser']);
 Flight::route('POST /admin/users/deactivate', ['AdminController', 'deactivateUser']);
 
 Flight::route('GET /trips', ['TripController', 'index']);
+Flight::route('GET /trips/@id', ['TripController', 'show']);
 Flight::route('POST /trips/create', ['TripController', 'create']);
 Flight::route('GET /bookings', ['BookingController', 'index']);
+Flight::route('GET /bookings/@id', ['BookingController', 'show']);
 Flight::route('POST /bookings/create', ['BookingController', 'create']);
 Flight::route('POST /bookings/status', ['BookingController', 'updateStatus']);
 

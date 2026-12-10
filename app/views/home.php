@@ -17,6 +17,7 @@
             <h3><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></h3>
             <p><?= e($trip['departure_datetime']) ?></p>
             <p><strong><?= number_format((int)$trip['price'],0,',',' ') ?> Ar</strong> / place</p>
+            <a class="btn btn-secondary" href="<?= e(url('/trips/' . (int)$trip['id'])) ?>">Détails</a>
         </article>
     <?php endforeach; ?>
     </div>

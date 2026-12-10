@@ -8,6 +8,14 @@ class UserRepository {
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
+    public function findForAdmin(int $id) {
+        $stmt = $this->pdo->prepare("
+            SELECT id, name, phone, email, role, created_at, updated_at
+            FROM users WHERE id = ? AND deleted_at IS NULL
+        ");
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
     public function findByEmail(string $email) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = ? AND deleted_at IS NULL");
         $stmt->execute([$email]);
@@ -30,6 +38,36 @@ class UserRepository {
         } else {
             $stmt = $this->pdo->query("SELECT id, name, phone, email, role, created_at FROM users WHERE deleted_at IS NULL ORDER BY role, name");
         }
+        return $stmt->fetchAll();
+    }
+    public function countByRole(?string $role = null): int {
+        if ($role !== null) {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM users WHERE role = ? AND deleted_at IS NULL");
+            $stmt->execute([$role]);
+            return (int) $stmt->fetchColumn();
+        }
+        return (int) $this->pdo->query("SELECT COUNT(*) FROM users WHERE deleted_at IS NULL")->fetchColumn();
+    }
+    public function pageByRole(?string $role, int $limit, int $offset): array {
+        if ($role !== null) {
+            $stmt = $this->pdo->prepare("
+                SELECT id, name, phone, email, role, created_at
+                FROM users WHERE role = ? AND deleted_at IS NULL
+                ORDER BY name LIMIT ? OFFSET ?
+            ");
+            $stmt->bindValue(1, $role);
+            $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+            $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+        } else {
+            $stmt = $this->pdo->prepare("
+                SELECT id, name, phone, email, role, created_at
+                FROM users WHERE deleted_at IS NULL
+                ORDER BY role, name LIMIT ? OFFSET ?
+            ");
+            $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+            $stmt->bindValue(2, $offset, PDO::PARAM_INT);
+        }
+        $stmt->execute();
         return $stmt->fetchAll();
     }
     public function updateRole(int $id, string $role): void {

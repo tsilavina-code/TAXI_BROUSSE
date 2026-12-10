@@ -1,56 +1,26 @@
 <?php
 class TripController {
     public static function index() {
+        self::renderIndex();
+    }
+
+    public static function show($id) {
         $repo = new TripRepository(Flight::db());
-    
         $categories = $repo->categories();
-    
-        $categoryId = (int)($_GET['category'] ?? 0);
-    
-        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) {
-            $categoryId = 0;
+        $trip = $repo->find((int) $id);
+        if (!$trip) {
+            abort(404, 'Trajet introuvable', "Ce trajet n'existe pas ou n'est plus disponible.");
         }
-    
-        $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 50);
-    
-        $pagination = paginate(
-            $repo->countUpcoming($categoryId ?: null, $q),
-            6
-        );
-    
-        $trips = $repo->pageUpcoming(
-            $categoryId ?: null,
-            $pagination['per_page'],
-            $pagination['offset'],
-            $q
-        );
-    
-        $u = current_user();
-    
-        $clients = ($u && in_array($u['role'], ['admin', 'gerant', 'agent'], true))
+
+        $user = current_user();
+        $clients = ($user && in_array($user['role'], ['admin', 'gerant', 'agent'], true))
             ? (new UserRepository(Flight::db()))->allByRole('client')
             : [];
-    
-        view('trips/index', [
-            'trips' => $trips,
-            'user' => $u,
+        view('trips/show', [
+            'trip' => $trip,
+            'user' => $user,
             'clients' => $clients,
-            'categories' => $categories,
-            'selectedCategory' => $categoryId,
-            'q' => $q,
-            'pagination' => $pagination,
-    
-            
-            'errors' => [],
-            'values' => [
-                'category_id' => '',
-                'departure_city' => '',
-                'arrival_city' => '',
-                'departure_datetime' => '',
-                'price' => '',
-                'total_seats' => '',
-            ],
-        ], 'Trajets disponibles');
+        ], 'Détails du trajet');
     }
 
     public static function create() {
@@ -123,15 +93,32 @@ class TripController {
 
     private static function renderIndex(array $values = [], array $errors = []) {
         $repo = new TripRepository(Flight::db());
-        $trips = $repo->allUpcoming();
+        $categories = $repo->categories();
+        $categoryId = (int) ($_GET['category'] ?? 0);
+        if (!in_array($categoryId, array_map('intval', array_column($categories, 'id')), true)) {
+            $categoryId = 0;
+        }
+
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 50);
+        $pagination = paginate(
+            $repo->countUpcoming($categoryId ?: null, $q),
+            6
+        );
+        $trips = $repo->pageUpcoming(
+            $categoryId ?: null,
+            $pagination['per_page'],
+            $pagination['offset'],
+            $q
+        );
         $u = current_user();
-        $clients = ($u && in_array($u['role'], ['admin','gerant','agent'], true))
-            ? (new UserRepository(Flight::db()))->allByRole('client') : [];
         view('trips/index', [
             'trips' => $trips,
             'user' => $u,
-            'clients' => $clients,
-            'categories' => $repo->categories(),
+            'categories' => $categories,
+            'selectedCategory' => $categoryId,
+            'q' => $q,
+            'pagination' => $pagination,
+            'errors' => $errors,
             'values' => $values + [
                 'category_id' => '',
                 'departure_city' => '',
@@ -140,7 +127,6 @@ class TripController {
                 'price' => '',
                 'total_seats' => '',
             ],
-            'errors' => $errors,
         ], 'Trajets disponibles');
     }
 }
