@@ -7,6 +7,7 @@ require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/TripRepository.php';
 require_once __DIR__ . '/repositories/BookingRepository.php';
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/AdminController.php';
 require_once __DIR__ . '/controllers/TripController.php';
 require_once __DIR__ . '/controllers/BookingController.php';
