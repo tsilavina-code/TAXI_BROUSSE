@@ -5,15 +5,15 @@ return function (PDO $pdo) {
     $categories = [
         [
             'name' => 'Classique',
-            'description' => 'Transport standard'
+            'description' => 'Minibus standard avec sièges classiques'
         ],
         [
             'name' => 'Confort',
-            'description' => 'Transport avec confort amélioré'
+            'description' => 'Véhicule confortable pour les trajets longue distance'
         ],
         [
             'name' => 'VIP',
-            'description' => 'Transport haut de gamme'
+            'description' => 'Service premium avec places limitées'
         ],
     ];
 

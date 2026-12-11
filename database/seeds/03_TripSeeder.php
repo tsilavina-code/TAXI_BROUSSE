@@ -13,34 +13,38 @@ return function (PDO $pdo) {
         [
             'category' => 'Classique',
             'departure' => 'Antananarivo',
-            'arrival' => 'Antsohihy',
-            'datetime' => '2026-12-10 06:00:00',
-            'price' => 60000,
-            'seats' => 18
+            'arrival' => 'Antsirabe',
+            'datetime' => '2027-01-15 06:00:00',
+            'arrival_datetime' => '2027-01-15 10:30:00',
+            'price' => 25000,
+            'seats' => 20
         ],
         [
             'category' => 'Confort',
             'departure' => 'Antananarivo',
-            'arrival' => 'Antsohihy',
-            'datetime' => '2026-12-11 06:00:00',
-            'price' => 75000,
-            'seats' => 15
+            'arrival' => 'Toamasina',
+            'datetime' => '2027-01-16 05:30:00',
+            'arrival_datetime' => '2027-01-16 14:30:00',
+            'price' => 45000,
+            'seats' => 18
         ],
         [
             'category' => 'Classique',
-            'departure' => 'Antsohihy',
-            'arrival' => 'Antananarivo',
-            'datetime' => '2026-12-12 06:00:00',
-            'price' => 60000,
-            'seats' => 18
+            'departure' => 'Antananarivo',
+            'arrival' => 'Fianarantsoa',
+            'datetime' => '2027-01-17 06:00:00',
+            'arrival_datetime' => '2027-01-17 15:00:00',
+            'price' => 50000,
+            'seats' => 20
         ],
         [
             'category' => 'VIP',
             'departure' => 'Antananarivo',
-            'arrival' => 'Antsohihy',
-            'datetime' => '2026-12-13 06:00:00',
-            'price' => 90000,
-            'seats' => 12
+            'arrival' => 'Mahajanga',
+            'datetime' => '2027-01-18 04:00:00',
+            'arrival_datetime' => '2027-01-18 17:00:00',
+            'price' => 65000,
+            'seats' => 18
         ],
     ];
 
@@ -51,10 +55,11 @@ return function (PDO $pdo) {
             departure_city,
             arrival_city,
             departure_datetime,
+            arrival_datetime,
             price,
             total_seats
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     ");
 
     foreach ($trips as $trip) {
@@ -71,6 +76,7 @@ return function (PDO $pdo) {
             $trip['departure'],
             $trip['arrival'],
             $trip['datetime'],
+            $trip['arrival_datetime'],
             $trip['price'],
             $trip['seats']
         ]);

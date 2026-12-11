@@ -4,31 +4,31 @@ return function (PDO $pdo) {
 
     $users = [
         [
-            'name' => 'Administrateur',
+            'name' => 'Rolland',
             'phone' => '0340000001',
-            'email' => 'admin@gmail.com',
-            'password' => 'Admin123!',
+            'email' => 'rolland@gmail.com',
+            'password' => 'Rolland123!',
             'role' => 'admin'
         ],
         [
-            'name' => 'Responsable agence',
+            'name' => 'Rija Rakoto',
             'phone' => '0340000002',
-            'email' => 'gerant@gmail.com',
-            'password' => 'Gerant123!',
+            'email' => 'rija@gmail.com',
+            'password' => 'Rija123!',
             'role' => 'gerant'
         ],
         [
-            'name' => 'Agent agence',
+            'name' => 'Fara Randria',
             'phone' => '0340000003',
-            'email' => 'agent@gmail.com',
-            'password' => 'Agent123!',
+            'email' => 'fara@gmail.com',
+            'password' => 'Fara123!',
             'role' => 'agent'
         ],
         [
-            'name' => 'Client test',
+            'name' => 'Mamy Andry',
             'phone' => '0340000004',
-            'email' => 'client@gmail.com',
-            'password' => 'Client123!',
+            'email' => 'mamy@gmail.com',
+            'password' => 'Mamy123!',
             'role' => 'client'
         ],
     ];

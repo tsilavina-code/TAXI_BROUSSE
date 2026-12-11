@@ -36,13 +36,13 @@ return function (PDO $pdo) {
     // Réservations de démonstration
     $bookings = [
         [
-            'date' => '2026-12-10',
+            'date' => '2027-01-15',
             'status' => 'confirmed',
             'trip_index' => 0,
             'seats' => 2
         ],
         [
-            'date' => '2026-12-11',
+            'date' => '2027-01-16',
             'status' => 'pending',
             'trip_index' => 1,
             'seats' => 1
