@@ -1463,6 +1463,32 @@ tbody tr:hover {
     }
 }
 
+.profile-intro {
+    margin: -4px 0 24px;
+    color: var(--c-muted);
+}
+
+.profile-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.profile-card h2 {
+    margin: 0 0 20px;
+}
+
+.profile-password-hint {
+    margin: -10px 0 18px;
+}
+
+@media (max-width: 860px) {
+    .profile-sections {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 /* =========================================================
    IMAGE EN ARRIÈRE-PLAN DU SIDEBAR
