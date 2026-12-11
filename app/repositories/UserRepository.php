@@ -16,6 +16,20 @@ class UserRepository {
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
+    public function findProfile(int $id): array {
+        $stmt = $this->pdo->prepare("
+            SELECT id, name, phone, email, role
+            FROM users WHERE id = ? AND deleted_at IS NULL
+        ");
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: [];
+    }
+    public function findPasswordHash(int $id): ?string {
+        $stmt = $this->pdo->prepare("SELECT password FROM users WHERE id = ? AND deleted_at IS NULL");
+        $stmt->execute([$id]);
+        $hash = $stmt->fetchColumn();
+        return $hash === false ? null : (string) $hash;
+    }
     public function findByEmail(string $email) {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = ? AND deleted_at IS NULL");
         $stmt->execute([$email]);
@@ -26,10 +40,30 @@ class UserRepository {
         $stmt->execute([$email]);
         return (bool)$stmt->fetchColumn();
     }
+    public function emailExistsForOtherUser(string $email, int $userId): bool {
+        $stmt = $this->pdo->prepare("SELECT 1 FROM users WHERE email = ? AND id <> ? AND deleted_at IS NULL");
+        $stmt->execute([$email, $userId]);
+        return (bool) $stmt->fetchColumn();
+    }
     public function create(string $name, string $email, string $passwordHash, string $role, ?string $phone = null): int {
         $stmt = $this->pdo->prepare("INSERT INTO users (name, phone, email, password, role) VALUES (?, ?, ?, ?, ?)");
         $stmt->execute([$name, $phone, $email, $passwordHash, $role]);
         return (int)$this->pdo->lastInsertId();
+    }
+    public function updateProfile(int $id, string $name, string $email, ?string $phone): void {
+        $stmt = $this->pdo->prepare("
+            UPDATE users
+            SET name = ?, email = ?, phone = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND deleted_at IS NULL
+        ");
+        $stmt->execute([$name, $email, $phone, $id]);
+    }
+    public function updatePassword(int $id, string $passwordHash): void {
+        $stmt = $this->pdo->prepare("
+            UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND deleted_at IS NULL
+        ");
+        $stmt->execute([$passwordHash, $id]);
     }
     public function allByRole(?string $role = null): array {
         if ($role !== null) {
