@@ -29,7 +29,7 @@ $isActive = static function (string $path) use ($currentPath): bool {
 </a>
 
         <?php if ($user): ?>
-            <div class="sidebar-context"
+            <div class="sidebar-context">
                 <span class="context-dot" aria-hidden="true"></span>
                 Espace <?= e(role_label($user['role'])) ?>
             </div>
@@ -70,6 +70,10 @@ $isActive = static function (string $path) use ($currentPath): bool {
                         <small><?= e(role_label($user['role'])) ?></small>
                     </span>
                 </div>
+                <a class="sidebar-link<?= $isActive('/profile') ? ' is-active' : '' ?>"
+                   href="<?= e(url('/profile')) ?>"<?= $isActive('/profile') ? ' aria-current="page"' : '' ?>>
+                    <span class="nav-icon" aria-hidden="true">⚙</span><span>Mon profil</span>
+                </a>
                 <form method="post" action="<?= e(url('/logout')) ?>">
                     <?= csrf_field() ?>
                     <button type="submit" class="sidebar-link sidebar-logout">
