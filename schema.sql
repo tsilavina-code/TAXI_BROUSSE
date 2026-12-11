@@ -30,6 +30,7 @@ CREATE TABLE trips (
     departure_city TEXT NOT NULL,
     arrival_city TEXT NOT NULL,
     departure_datetime DATETIME NOT NULL,
+    arrival_datetime DATETIME NULL,
     price INTEGER NOT NULL CHECK (price >= 0),
     total_seats INTEGER NOT NULL CHECK (total_seats > 0),
     status TEXT NOT NULL DEFAULT 'scheduled'
@@ -82,5 +83,57 @@ CREATE TABLE booking_lines (
 );
 
 CREATE INDEX idx_booking_lines_booking ON booking_lines(booking_id);
+
+CREATE TABLE drivers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    address TEXT,
+    license_number TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    status TEXT NOT NULL DEFAULT 'available'
+        CHECK (status IN ('available', 'unavailable', 'inactive')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_drivers_status ON drivers(status);
+
+CREATE TABLE vehicles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    registration TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    brand TEXT NOT NULL,
+    model TEXT NOT NULL,
+    seat_capacity INTEGER NOT NULL CHECK (seat_capacity > 0),
+    vehicle_type TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'available'
+        CHECK (status IN ('available', 'maintenance', 'unavailable', 'inactive')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_vehicles_status ON vehicles(status);
+
+CREATE TABLE trip_assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trip_id INTEGER NOT NULL,
+    driver_id INTEGER NOT NULL,
+    vehicle_id INTEGER NOT NULL,
+    assigned_by INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'assigned'
+        CHECK (status IN ('pending', 'assigned', 'completed', 'cancelled')),
+    assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE RESTRICT,
+    FOREIGN KEY (driver_id) REFERENCES drivers(id) ON DELETE RESTRICT,
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE RESTRICT,
+    FOREIGN KEY (assigned_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE UNIQUE INDEX idx_trip_assignments_active_trip
+    ON trip_assignments(trip_id)
+    WHERE status IN ('pending', 'assigned');
+CREATE INDEX idx_trip_assignments_driver ON trip_assignments(driver_id, status);
+CREATE INDEX idx_trip_assignments_vehicle ON trip_assignments(vehicle_id, status);
 
 COMMIT;
