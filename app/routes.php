@@ -10,6 +10,10 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 
+Flight::route('GET /profile', ['ProfileController', 'show']);
+Flight::route('POST /profile', ['ProfileController', 'update']);
+Flight::route('POST /profile/password', ['ProfileController', 'changePassword']);
+
 Flight::route('GET /dashboard', ['DashboardController', 'index']);
 
 Flight::route('GET /admin/users', ['AdminController', 'users']);
