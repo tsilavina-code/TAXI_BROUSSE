@@ -36,7 +36,17 @@ function role_label($role) {
     return ['client'=>'Client','agent'=>'Agent de guichet','gerant'=>'Gérant','admin'=>'Administrateur'][$role] ?? $role;
 }
 function status_label($status) {
-    return ['pending'=>'En attente','confirmed'=>'Confirmée','cancelled'=>'Annulée'][$status] ?? $status;
+    return [
+        'pending'=>'En attente',
+        'confirmed'=>'Confirmée',
+        'cancelled'=>'Annulée',
+        'available'=>'Disponible',
+        'unavailable'=>'Indisponible',
+        'inactive'=>'Inactif',
+        'maintenance'=>'En maintenance',
+        'assigned'=>'Affecté',
+        'completed'=>'Terminé',
+    ][$status] ?? $status;
 }
 
 function paginate(int $total, int $perPage): array {

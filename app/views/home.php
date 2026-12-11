@@ -16,6 +16,12 @@
             <span class="badge"><?= e($trip['category_name']) ?></span>
             <h3><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></h3>
             <p><?= e($trip['departure_datetime']) ?></p>
+            <?php if ($trip['assigned_driver_name'] && $trip['assigned_vehicle_registration']): ?>
+                <p><strong>Chauffeur :</strong> <?= e($trip['assigned_driver_name']) ?></p>
+                <p><strong>Véhicule :</strong> <?= e($trip['assigned_vehicle_name']) ?> (<?= e($trip['assigned_vehicle_registration']) ?>)</p>
+            <?php else: ?>
+                <p class="hint">Chauffeur et véhicule à confirmer.</p>
+            <?php endif; ?>
             <p><strong><?= number_format((int)$trip['price'],0,',',' ') ?> Ar</strong> / place</p>
             <a class="btn btn-secondary" href="<?= e(url('/trips/' . (int)$trip['id'])) ?>">Détails</a>
         </article>

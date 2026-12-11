@@ -52,6 +52,20 @@ $isActive = static function (string $path) use ($currentPath): bool {
                    href="<?= e(url('/bookings')) ?>"<?= $isActive('/bookings') ? ' aria-current="page"' : '' ?>>
                     <span class="nav-icon" aria-hidden="true">▤</span><span>Réservations</span>
                 </a>
+                <?php if (in_array($user['role'], ['admin', 'gerant'], true)): ?>
+                    <a class="sidebar-link<?= $isActive('/drivers') ? ' is-active' : '' ?>"
+                       href="<?= e(url('/drivers')) ?>"<?= $isActive('/drivers') ? ' aria-current="page"' : '' ?>>
+                        <span class="nav-icon" aria-hidden="true">♙</span><span>Chauffeurs</span>
+                    </a>
+                    <a class="sidebar-link<?= $isActive('/vehicles') ? ' is-active' : '' ?>"
+                       href="<?= e(url('/vehicles')) ?>"<?= $isActive('/vehicles') ? ' aria-current="page"' : '' ?>>
+                        <span class="nav-icon" aria-hidden="true">▰</span><span>Véhicules</span>
+                    </a>
+                    <a class="sidebar-link<?= $isActive('/assignments') ? ' is-active' : '' ?>"
+                       href="<?= e(url('/assignments')) ?>"<?= $isActive('/assignments') ? ' aria-current="page"' : '' ?>>
+                        <span class="nav-icon" aria-hidden="true">⇄</span><span>Affectations</span>
+                    </a>
+                <?php endif; ?>
                 <?php if ($user['role'] === 'admin'): ?>
                     <a class="sidebar-link<?= $isActive('/admin/users') ? ' is-active' : '' ?>"
                        href="<?= e(url('/admin/users')) ?>"<?= $isActive('/admin/users') ? ' aria-current="page"' : '' ?>>

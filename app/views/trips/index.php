@@ -66,6 +66,12 @@
                         <?= field_error($errors, 'departure_datetime') ?>
                     </div>
                     <div class="field">
+                        <label for="arrival_datetime">Date et heure d’arrivée prévue</label>
+                        <input id="arrival_datetime" name="arrival_datetime" type="datetime-local" required
+                               value="<?= e($values['arrival_datetime']) ?>"<?= aria_invalid($errors, 'arrival_datetime') ?>>
+                        <?= field_error($errors, 'arrival_datetime') ?>
+                    </div>
+                    <div class="field">
                         <label for="price">Tarif par place (Ar)</label>
                         <input id="price" name="price" type="number" min="0" step="1" required
                                value="<?= e($values['price']) ?>"<?= aria_invalid($errors, 'price') ?>>
@@ -104,7 +110,14 @@
             <tbody>
             <?php foreach ($trips as $trip): ?>
                 <tr>
-                    <td data-label="Trajet"><strong><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></strong></td>
+                    <td data-label="Trajet">
+                        <strong><?= e($trip['departure_city']) ?> → <?= e($trip['arrival_city']) ?></strong>
+                        <?php if ($trip['assigned_driver_name'] && $trip['assigned_vehicle_registration']): ?>
+                            <br><small>Chauffeur : <?= e($trip['assigned_driver_name']) ?> · Véhicule : <?= e($trip['assigned_vehicle_name']) ?> (<?= e($trip['assigned_vehicle_registration']) ?>)</small>
+                        <?php else: ?>
+                            <br><small>Chauffeur et véhicule à confirmer</small>
+                        <?php endif; ?>
+                    </td>
                     <td data-label="Départ"><?= e($trip['departure_datetime']) ?></td>
                     <td data-label="Catégorie"><span class="badge"><?= e($trip['category_name']) ?></span></td>
                     <td data-label="Prix / place"><?= number_format((int)$trip['price'], 0, ',', ' ') ?> Ar</td>

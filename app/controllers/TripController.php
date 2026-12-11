@@ -16,10 +16,12 @@ class TripController {
         $clients = ($user && in_array($user['role'], ['admin', 'gerant', 'agent'], true))
             ? (new UserRepository(Flight::db()))->allByRole('client')
             : [];
+        $assignment = (new TripAssignmentRepository(Flight::db()))->activeForTrip((int) $id);
         view('trips/show', [
             'trip' => $trip,
             'user' => $user,
             'clients' => $clients,
+            'assignment' => $assignment,
         ], 'Détails du trajet');
     }
 
@@ -33,6 +35,7 @@ class TripController {
             'departure_city' => trim(post('departure_city')),
             'arrival_city' => trim(post('arrival_city')),
             'departure_datetime' => post('departure_datetime'),
+            'arrival_datetime' => post('arrival_datetime'),
             'price' => post('price'),
             'total_seats' => post('total_seats'),
         ];
@@ -63,6 +66,18 @@ class TripController {
             $errors['departure_datetime'] = 'Saisissez une date et une heure de départ valides.';
         }
 
+        $arrival = DateTime::createFromFormat('Y-m-d\TH:i', $values['arrival_datetime']);
+        $arrivalErrors = DateTime::getLastErrors();
+        if (
+            !$arrival
+            || $arrival->format('Y-m-d\TH:i') !== $values['arrival_datetime']
+            || ($arrivalErrors !== false && ($arrivalErrors['warning_count'] > 0 || $arrivalErrors['error_count'] > 0))
+        ) {
+            $errors['arrival_datetime'] = 'Saisissez une date et une heure d’arrivée prévues valides.';
+        } elseif ($departure && $arrival <= $departure) {
+            $errors['arrival_datetime'] = 'L’arrivée prévue doit être postérieure au départ.';
+        }
+
         $price = filter_var($values['price'], FILTER_VALIDATE_INT);
         if ($price === false || $price < 0) {
             $errors['price'] = 'Le tarif doit être un nombre entier positif ou nul.';
@@ -83,12 +98,51 @@ class TripController {
             $values['departure_city'],
             $values['arrival_city'],
             $departure->format('Y-m-d H:i:s'),
+            $arrival->format('Y-m-d H:i:s'),
             (int) $price,
             (int) $totalSeats
         );
 
         flash('success', 'Le trajet a été créé avec succès.');
         go('/trips');
+    }
+
+    public static function saveArrival()
+    {
+        require_role(['admin', 'gerant']);
+        csrf_check();
+        $id = filter_var(post('trip_id'), FILTER_VALIDATE_INT);
+        $arrivalValue = post('arrival_datetime');
+        $repo = new TripRepository(Flight::db());
+
+        if ($id === false || $id < 1) {
+            flash('error', 'Départ invalide.');
+            go('/trips');
+        }
+        $trip = $repo->find((int) $id);
+        if (!$trip) {
+            abort(404, 'Trajet introuvable', "Ce départ n'existe pas ou n'est plus programmé.");
+        }
+        if ($repo->hasActiveAssignment((int) $id)) {
+            flash('error', 'Annulez ou clôturez l’affectation avant de modifier l’arrivée prévue.');
+            go('/trips/' . (int) $id);
+        }
+
+        $arrival = DateTime::createFromFormat('Y-m-d\TH:i', $arrivalValue);
+        $dateErrors = DateTime::getLastErrors();
+        if (
+            !$arrival
+            || $arrival->format('Y-m-d\TH:i') !== $arrivalValue
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            || $arrival <= new DateTime($trip['departure_datetime'])
+        ) {
+            flash('error', 'L’arrivée prévue doit être une date valide postérieure au départ.');
+            go('/trips/' . (int) $id);
+        }
+
+        $repo->setArrivalDatetime((int) $id, $arrival->format('Y-m-d H:i:s'));
+        flash('success', 'L’arrivée prévue a été enregistrée.');
+        go('/trips/' . (int) $id);
     }
 
     private static function renderIndex(array $values = [], array $errors = []) {
@@ -124,6 +178,7 @@ class TripController {
                 'departure_city' => '',
                 'arrival_city' => '',
                 'departure_datetime' => '',
+                'arrival_datetime' => '',
                 'price' => '',
                 'total_seats' => '',
             ],
